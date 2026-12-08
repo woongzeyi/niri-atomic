@@ -17,3 +17,7 @@ RUN --mount=type=cache,dst=/var/cache/libdnf5 \
     rm -rf /tmp/build
 
 RUN bootc container lint
+
+LABEL org.opencontainers.image.title="niri-atomic" \
+      org.opencontainers.image.description="Fedora Atomic with niri + Dux Shell" \
+      org.opencontainers.image.source="https://github.com/woongzeyi/niri-atomic"
