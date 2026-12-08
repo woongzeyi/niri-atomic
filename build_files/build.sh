@@ -82,6 +82,7 @@ test -L /usr/lib/systemd/user/niri.service.wants/dms.service
 test -L /etc/systemd/user/default.target.wants/oo7-daemon.service
 test -f /usr/share/pki/containers/niri-atomic.pub
 test -L /etc/systemd/system/multi-user.target.wants/niri-atomic-flatpak-preinstall.service
+test -f /usr/lib/systemd/system/greetd.service.d/30-config-perms.conf
 grep -qF "$IMAGE_REF" /usr/share/containers/policy.json
 python3 -c "import json; assert json.load(open('/usr/share/containers/policy.json'))['default'][0]['type'] == 'reject'"
 test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service
