@@ -50,7 +50,15 @@ IMAGE_REF="$IMAGE_REF" python3 - <<'EOF'
 import json, os
 p = "/usr/share/containers/policy.json"
 pol = json.load(open(p))
-pol.setdefault("transports", {}).setdefault("docker", {})[os.environ["IMAGE_REF"]] = [{
+# rpm-ostree's ostree-image-signed: refuses a policy whose *default* is insecureAcceptAnything.
+# Same layout as Universal Blue: default reject, then accept anything per transport ("" scope),
+# so podman/distrobox behave as before and only the scopes listed below are enforced.
+pol["default"] = [{"type": "reject"}]
+anything = [{"type": "insecureAcceptAnything"}]
+for t in ("docker", "docker-daemon", "atomic", "containers-storage", "dir",
+          "oci", "oci-archive", "docker-archive", "tarball"):
+    pol.setdefault("transports", {}).setdefault(t, {}).setdefault("", anything)
+pol["transports"]["docker"][os.environ["IMAGE_REF"]] = [{
     "type": "sigstoreSigned",
     "keyPath": "/usr/share/pki/containers/niri-atomic.pub",
     "signedIdentity": {"type": "matchRepository"},
@@ -73,5 +81,6 @@ test -L /usr/lib/systemd/user/niri.service.wants/dms.service
 test -L /etc/systemd/user/default.target.wants/oo7-daemon.service
 test -f /usr/share/pki/containers/niri-atomic.pub
 grep -qF "$IMAGE_REF" /usr/share/containers/policy.json
+python3 -c "import json; assert json.load(open('/usr/share/containers/policy.json'))['default'][0]['type'] == 'reject'"
 test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service
 ! rpm -q gdm gnome-shell gnome-keyring waybar
