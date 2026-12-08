@@ -1,0 +1,18 @@
+[Unit]
+Description=Give the greeter account a shadow entry
+Documentation=https://github.com/woongzeyi/niri-atomic
+# When rpm-ostree layers packages on the client, system users created from sysusers.d
+# land in /usr/lib/passwd with no /etc/shadow entry. greetd's own PAM stack doesn't care,
+# but user@767.service (the greeter's systemd user manager) runs pam_unix account checks
+# and fails with "Authentication service cannot retrieve authentication info".
+DefaultDependencies=no
+After=systemd-sysusers.service
+Before=greetd.service systemd-user-sessions.service
+ConditionPathExists=/etc/shadow
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'getent passwd greeter >/dev/null || exit 0; getent shadow greeter >/dev/null && exit 0; echo "greeter:!*:::::::" >> /etc/shadow'
+
+[Install]
+WantedBy=multi-user.target

@@ -29,6 +29,8 @@ acl                         # dms-greeter sync shares the user's theme with the 
 cups-pk-helper
 qt6-qtmultimedia
 qt6ct
+cava                        # audio visualiser widget
+kf6-kimageformats           # extra wallpaper/image formats (AVIF, JXL, ...)
 
 ## Secrets and SSH agent (same as Silverblue 45)
 oo7-daemon

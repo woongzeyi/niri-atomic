@@ -32,6 +32,7 @@ grep -q 'pam_oo7.so auto_start' /usr/lib/pam.d/greetd
 
 ### Services
 systemctl enable greetd.service          # also claims display-manager.service
+systemctl enable greeter-shadow.service
 systemctl enable tuned.service tuned-ppd.service
 systemctl enable rpm-ostreed-automatic.timer              # stage updates; reboot to apply
 systemctl --global enable gcr-ssh-agent.socket
