@@ -23,6 +23,7 @@ smaller: one plain Containerfile, and Fedora packages wherever possible.
   stays uninstalled. The list is in `/usr/share/flatpak/preinstall.d/`.
 - **Power:** tuned + tuned-ppd.
 - **Updates:** `rpm-ostreed-automatic.timer` stages updates, and they apply on the next reboot.
+  System Flatpaks update daily on AC power (`niri-atomic-flatpak-update.timer`).
   Images are signed, and the image only accepts signed updates of itself.
 
 The full package list is in [`build_files/packages.txt`](build_files/packages.txt).
