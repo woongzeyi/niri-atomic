@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Runs once inside the Containerfile build. Everything here must be non-interactive.
+set -xeuo pipefail
+
+V="${FEDORA_VERSION:?}"
+B=/tmp/build
+
+### Repositories needed at build time only (removed again at the end)
+copr() {
+    local owner=${1%/*} name=${1#*/}
+    curl -fsSL --retry 3 -o "/etc/yum.repos.d/_build_copr_${owner}-${name}.repo" \
+        "https://copr.fedorainfracloud.org/coprs/${1}/repo/fedora-${V}/${owner}-${name}-fedora-${V}.repo"
+}
+copr duxlabs/dms
+copr duxlabs/dux-repo
+copr alternateved/keyd
+
+### Packages
+mapfile -t PKGS < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$B/packages.txt")
+# Weak deps off: niri's Recommends would pull waybar, fuzzel, alacritty, swaylock and
+# gnome-keyring, which Dux Shell and oo7 replace. Anything needed is listed explicitly.
+dnf5 -y install --setopt=install_weak_deps=False "${PKGS[@]}"
+
+### Our files (after the install, so RPM %config files don't end up as .rpmnew)
+cp -a "$B/system_files/." /
+
+### Login: Dux Greeter on greetd
+# Fedora's /usr/lib/pam.d/greetd already unlocks the oo7 keyring (pam_oo7.so auto_start).
+grep -q 'pam_oo7.so auto_start' /usr/lib/pam.d/greetd
+
+### Services
+systemctl enable greetd.service          # also claims display-manager.service
+systemctl enable tuned.service tuned-ppd.service
+systemctl enable earlyoom.service keyd.service tailscaled.service
+systemctl mask systemd-oomd.service systemd-oomd.socket   # earlyoom instead (as on Silverblue)
+systemctl enable rpm-ostreed-automatic.timer              # stage updates; reboot to apply
+systemctl --global enable gcr-ssh-agent.socket
+
+### Updates are downloaded and staged, never applied without a reboot
+sed -i 's|^#\?AutomaticUpdatePolicy=.*|AutomaticUpdatePolicy=stage|' /etc/rpm-ostreed.conf
+grep -qx 'AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf
+
+### Only accept updates of this image when signed by our key
+python3 - <<'EOF'
+import json
+p = "/usr/share/containers/policy.json"  # /etc/containers/policy.json would override it; the host has none
+pol = json.load(open(p))
+pol.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/woongzeyi/niri-atomic"] = [{
+    "type": "sigstoreSigned",
+    "keyPath": "/usr/share/pki/containers/niri-atomic.pub",
+    "signedIdentity": {"type": "matchRepository"},
+}]
+json.dump(pol, open(p, "w"), indent=4)
+EOF
+
+### Clean up
+rm -f /etc/yum.repos.d/_build_copr_*.repo
+dnf5 clean all
+rm -rf /var/log/dnf5.log* /var/lib/dnf /run/dnf /run/selinux-policy
+
+### Sanity checks: fail the build rather than ship a broken image
+for b in niri dms dms-greeter tuigreet qs greetd fcitx5 kitty keyd tailscale distrobox; do command -v "$b"; done
+test -f /usr/lib/systemd/user/dms.service
+test -L /usr/lib/systemd/user/niri.service.wants/dms.service
+test -f /usr/share/pki/containers/niri-atomic.pub
+test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service
+! rpm -q gdm gnome-shell gnome-keyring waybar

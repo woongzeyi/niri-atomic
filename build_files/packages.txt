@@ -1,0 +1,73 @@
+# One package per line; '#' starts a comment.
+# Everything comes from Fedora's repos unless marked [copr].
+
+## Compositor, shell, login
+niri
+xwayland-satellite
+xorg-x11-server-Xwayland
+dms                         # [copr duxlabs/dms] Dux Shell
+dms-cli                     # [copr duxlabs/dms]
+quickshell                  # [copr duxlabs/dux-repo] newer than Fedora's; Dux needs it
+dux-gop                     # [copr duxlabs/dux-repo] system monitor backend (dgop)
+dux-search                  # [copr duxlabs/dux-repo] file search (dsearch)
+matugen                     # [copr duxlabs/dux-repo] wallpaper colour theming
+greetd
+greetd-selinux
+dux-greeter                 # [copr duxlabs/dux-repo] Dux Greeter (dms-greeter)
+tuigreet                    # text login fallback (see /etc/greetd/config.toml)
+
+## Desktop plumbing GNOME used to provide
+xdg-desktop-portal-gnome    # screencast/screenshot portal niri uses
+xdg-desktop-portal-gtk      # file chooser fallback
+xdg-user-dirs
+xdg-terminal-exec
+wl-clipboard
+# Dux Shell has its own polkit agent, clipboard history, night light and brightness control.
+# Its Recommends (weak deps are off, so listed by hand):
+acl                         # dms-greeter sync shares the user's theme with the greeter via ACLs
+cups-pk-helper
+qt6-qtmultimedia
+qt6ct
+
+## Secrets and SSH agent (same as Silverblue 45)
+oo7-daemon
+oo7-portal
+pam_oo7
+gcr                         # gcr-ssh-agent ($SSH_AUTH_SOCK=/run/user/1000/gcr/ssh)
+
+## Files
+nautilus
+gvfs
+gvfs-afc
+gvfs-fuse
+gvfs-gphoto2
+gvfs-mtp
+gvfs-smb
+glycin-thumbnailer
+gst-thumbnailers
+
+## Input method (replaces ibus-rime)
+fcitx5
+fcitx5-rime
+fcitx5-gtk
+fcitx5-qt
+fcitx5-configtool
+
+## Fonts
+default-fonts
+google-noto-color-emoji-fonts
+adobe-source-code-pro-fonts
+
+## Power and hardware
+tuned
+tuned-ppd
+bolt
+
+## Previously layered on Silverblue (ibus-rime replaced by fcitx5-rime above)
+distrobox
+earlyoom
+keyd                        # [copr alternateved/keyd]
+kitty
+kitty-kitten
+kitty-shell-integration
+tailscale

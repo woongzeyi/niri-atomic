@@ -1,0 +1,15 @@
+# niri-atomic: Fedora Atomic + niri + Dux Shell, built for one laptop.
+# Base: Fedora's own desktop-less atomic image (what Silverblue/Kinoite are built on).
+ARG FEDORA_VERSION=45
+FROM quay.io/fedora-ostree-desktops/base-atomic:${FEDORA_VERSION}
+
+ARG FEDORA_VERSION
+COPY build_files/ /tmp/build/
+# Copied into place by build.sh after the packages are installed.
+COPY system_files/ /tmp/build/system_files/
+
+RUN --mount=type=cache,dst=/var/cache/libdnf5 \
+    FEDORA_VERSION=${FEDORA_VERSION} bash /tmp/build/build.sh && \
+    rm -rf /tmp/build
+
+RUN bootc container lint
