@@ -36,6 +36,9 @@ systemctl enable greeter-shadow.service
 systemctl enable tuned.service tuned-ppd.service
 systemctl enable rpm-ostreed-automatic.timer              # stage updates; reboot to apply
 systemctl --global enable gcr-ssh-agent.socket
+# oo7 has no D-Bus activation file; Silverblue enables it through GNOME's presets, base-atomic doesn't.
+# It must already run at login so pam_oo7 can hand it the password and unlock the keyring.
+systemctl --global enable oo7-daemon.service
 
 ### Updates are downloaded and staged, never applied without a reboot
 sed -i 's|^#\?AutomaticUpdatePolicy=.*|AutomaticUpdatePolicy=stage|' /etc/rpm-ostreed.conf
@@ -67,6 +70,7 @@ rm -rf /var/log/dnf5.log* /var/lib/dnf /run/dnf /run/selinux-policy
 for b in niri dms dms-greeter tuigreet qs greetd fcitx5 foot nautilus; do command -v "$b"; done
 test -f /usr/lib/systemd/user/dms.service
 test -L /usr/lib/systemd/user/niri.service.wants/dms.service
+test -L /etc/systemd/user/default.target.wants/oo7-daemon.service
 test -f /usr/share/pki/containers/niri-atomic.pub
 grep -qF "$IMAGE_REF" /usr/share/containers/policy.json
 test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service
