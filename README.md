@@ -18,7 +18,9 @@ smaller: one plain Containerfile, and Fedora packages wherever possible.
 - **Keyring:** oo7, unlocked at login. gcr-ssh-agent is the SSH agent.
 - **Input:** the fcitx5 framework starts with niri. Add an engine yourself (`fcitx5-rime`,
   `fcitx5-mozc`, `fcitx5-hangul`, …).
-- **Apps:** foot (terminal), Nautilus with gvfs.
+- **Apps:** foot (terminal), Nautilus with gvfs. On first boot (with network), Flathub is added and
+  **Bazaar** (app store for Flatpaks) is installed through `flatpak preinstall`. If you uninstall it, it
+  stays uninstalled. The list is in `/usr/share/flatpak/preinstall.d/`.
 - **Power:** tuned + tuned-ppd.
 - **Updates:** `rpm-ostreed-automatic.timer` stages updates, and they apply on the next reboot.
   Images are signed, and the image only accepts signed updates of itself.

@@ -1,0 +1,6 @@
+# Flatpaks that come with niri-atomic. Installed at boot by niri-atomic-flatpak-preinstall.service.
+# Uninstalling one is respected: flatpak preinstall won't bring it back.
+
+# Bazaar: app store for Flathub (installs and updates Flatpaks)
+[Flatpak Preinstall io.github.kolunmi.Bazaar]
+Branch=stable

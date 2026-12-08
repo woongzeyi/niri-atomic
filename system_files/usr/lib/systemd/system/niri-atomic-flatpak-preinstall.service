@@ -1,0 +1,15 @@
+[Unit]
+Description=Add Flathub and install the Flatpaks that come with niri-atomic
+Documentation=man:flatpak-preinstall(1)
+Wants=network-online.target
+After=network-online.target flatpak-add-fedora-repos.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak remote-add --system --if-not-exists --title=Flathub flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+ExecStart=/usr/bin/flatpak preinstall --system -y --noninteractive
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=multi-user.target

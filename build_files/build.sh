@@ -35,6 +35,7 @@ systemctl enable greetd.service          # also claims display-manager.service
 systemctl enable greeter-shadow.service
 systemctl enable tuned.service tuned-ppd.service
 systemctl enable rpm-ostreed-automatic.timer              # stage updates; reboot to apply
+systemctl enable niri-atomic-flatpak-preinstall.service   # Flathub + Bazaar (usr/share/flatpak/preinstall.d)
 systemctl --global enable gcr-ssh-agent.socket
 # oo7 has no D-Bus activation file; Silverblue enables it through GNOME's presets, base-atomic doesn't.
 # It must already run at login so pam_oo7 can hand it the password and unlock the keyring.
@@ -80,6 +81,7 @@ test -f /usr/lib/systemd/user/dms.service
 test -L /usr/lib/systemd/user/niri.service.wants/dms.service
 test -L /etc/systemd/user/default.target.wants/oo7-daemon.service
 test -f /usr/share/pki/containers/niri-atomic.pub
+test -L /etc/systemd/system/multi-user.target.wants/niri-atomic-flatpak-preinstall.service
 grep -qF "$IMAGE_REF" /usr/share/containers/policy.json
 python3 -c "import json; assert json.load(open('/usr/share/containers/policy.json'))['default'][0]['type'] == 'reject'"
 test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service
