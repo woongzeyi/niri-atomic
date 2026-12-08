@@ -6,7 +6,9 @@ After=network-online.target flatpak-add-fedora-repos.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/flatpak remote-add --system --if-not-exists --title=Flathub flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# Only add Flathub when there's no remote of that name: remote-add --if-not-exists with a .flatpakrepo
+# still rewrites an existing remote (it dropped Fedora's filter on the first boot).
+ExecStart=/bin/sh -c 'flatpak remotes --system --columns=name | grep -qx flathub || flatpak remote-add --system --title=Flathub flathub https://dl.flathub.org/repo/flathub.flatpakrepo'
 ExecStart=/usr/bin/flatpak preinstall --system -y --noninteractive
 Restart=on-failure
 RestartSec=5min
