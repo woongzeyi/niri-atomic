@@ -61,6 +61,7 @@ jobs:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          sudo mkdir -p /etc/containers/registries.d
           printf 'docker:\n  ghcr.io/%s:\n    use-sigstore-attachments: true\n' "${{ github.repository_owner }}" \
             | sudo tee /etc/containers/registries.d/ghcr.yaml >/dev/null
           printf '%s' "$REGISTRY_TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
