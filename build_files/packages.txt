@@ -22,6 +22,7 @@ xdg-desktop-portal-gtk      # file chooser fallback
 xdg-user-dirs
 xdg-terminal-exec
 wl-clipboard
+foot                        # default terminal (Wayland-native, small)
 # Dux Shell has its own polkit agent, clipboard history, night light and brightness control.
 # Its Recommends (weak deps are off, so listed by hand):
 acl                         # dms-greeter sync shares the user's theme with the greeter via ACLs
@@ -46,9 +47,8 @@ gvfs-smb
 glycin-thumbnailer
 gst-thumbnailers
 
-## Input method (replaces ibus-rime)
+## Input method framework (engines such as fcitx5-rime are left to the user)
 fcitx5
-fcitx5-rime
 fcitx5-gtk
 fcitx5-qt
 fcitx5-configtool
@@ -62,12 +62,3 @@ adobe-source-code-pro-fonts
 tuned
 tuned-ppd
 bolt
-
-## Previously layered on Silverblue (ibus-rime replaced by fcitx5-rime above)
-distrobox
-earlyoom
-keyd                        # [copr alternateved/keyd]
-kitty
-kitty-kitten
-kitty-shell-integration
-tailscale

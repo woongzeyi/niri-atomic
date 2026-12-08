@@ -1,46 +1,45 @@
 # niri-atomic
 
-A personal Fedora Atomic image: **niri** + **Dux Shell** + **Dux Greeter**, built daily on
-Fedora's desktop-less `quay.io/fedora-ostree-desktops/base-atomic` image. It's made for one
-laptop. You can read it or fork it, but it isn't meant as a general-purpose distro.
+A Fedora Atomic image with **niri** + **Dux Shell** + **Dux Greeter**, built daily on Fedora's
+desktop-less `quay.io/fedora-ostree-desktops/base-atomic` image.
 
-Inspired by [Zirconium](https://github.com/zirconium-dev/zirconium), but much smaller: a
-plain Containerfile, Fedora packages wherever possible, and no user dotfiles baked in.
+It aims to be a complete, fairly neutral desktop, without personal tools baked in. Add your
+own on top with Flatpak, distrobox, `rpm-ostree install`, or an image of your own that starts
+`FROM` this one. Inspired by [Zirconium](https://github.com/zirconium-dev/zirconium), but kept
+smaller: one plain Containerfile, and Fedora packages wherever possible.
 
 ## What's in it
-- **Session:** niri (Fedora), xwayland-satellite, xdg-desktop-portal-gnome/gtk.
-- **Shell:** Dux Shell (`dms`) with quickshell, dux-gop, dux-search and matugen, all from the
-  `duxlabs` COPRs. It starts with niri through `niri.service.wants/dms.service`.
-- **Login:** greetd with Dux Greeter on its own niri instance, plus tuigreet as a text fallback
-  (see `/etc/greetd/config.toml`).
-- **Keyring:** oo7, unlocked at login by Fedora's greetd PAM file. gcr-ssh-agent is the SSH agent.
-- **Input:** fcitx5 + fcitx5-rime. It starts with niri, and its environment comes from `/usr/lib/environment.d`.
-- **Extras:** distrobox, earlyoom (systemd-oomd masked), keyd, kitty, tailscale, tuned + tuned-ppd,
-  Nautilus + gvfs.
+- **Session:** niri, xwayland-satellite, xdg-desktop-portal-gnome/gtk.
+- **Shell:** Dux Shell (`dms`) with quickshell, dux-gop, dux-search and matugen, from the `duxlabs`
+  COPRs. It starts with niri through `niri.service.wants/dms.service`. Dux provides the bar,
+  notifications, launcher, polkit agent, clipboard history, lock screen and night light.
+- **Login:** greetd with Dux Greeter on its own niri instance. tuigreet is installed as a text
+  fallback (see `/etc/greetd/config.toml`).
+- **Keyring:** oo7, unlocked at login. gcr-ssh-agent is the SSH agent.
+- **Input:** the fcitx5 framework starts with niri. Add an engine yourself (`fcitx5-rime`,
+  `fcitx5-mozc`, `fcitx5-hangul`, …).
+- **Apps:** foot (terminal), Nautilus with gvfs.
+- **Power:** tuned + tuned-ppd.
 - **Updates:** `rpm-ostreed-automatic.timer` stages updates, and they apply on the next reboot.
-  Images are signed, and the image's `/usr/share/containers/policy.json` only accepts signed
-  updates of this image.
+  Images are signed, and the image only accepts signed updates of itself.
 
-All package choices are listed in [`build_files/packages.txt`](build_files/packages.txt).
+The full package list is in [`build_files/packages.txt`](build_files/packages.txt).
 
-## Switching to it
+## Switching to it (from any Fedora Atomic / bootc system)
 ```bash
-# 1. Keep the current deployment as a fallback (it then stays in the boot menu).
-sudo ostree admin pin 0
-# 2. First switch (unverified: the current OS doesn't know the key yet).
-sudo bootc switch ghcr.io/woongzeyi/niri-atomic:latest
+sudo ostree admin pin 0                                  # optional: keep the current OS in the boot menu
+sudo bootc switch ghcr.io/woongzeyi/niri-atomic:latest   # first switch: unverified
 systemctl reboot
-# 3. Once booted into the image, turn on signature enforcement.
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/woongzeyi/niri-atomic:latest
 ```
-
-After the first login, set up Dux and the greeter theme as your user:
-`dms setup` (or bring your own niri config with the `dms/*.kdl` includes), then
-`dms-greeter sync`.
+After the first login: `dms setup` (a starter niri config with Dux keybinds) and
+`dms-greeter sync` (to share your Dux theme with the login screen).
 
 ## Tags
 `latest`, `45`, and `45-YYYYMMDD` (pin one of these to hold a specific build).
 
-## Signing
-`cosign.pub` (also baked in at `/usr/share/pki/containers/niri-atomic.pub`). CI signs with
-the `SIGNING_SECRET` repository secret.
+## Forking
+CI publishes to `ghcr.io/<owner>/niri-atomic`, and the build bakes that name into the signature
+policy. Generate your own key pair (`cosign generate-key-pair`). Commit the public key as both
+`cosign.pub` and `system_files/usr/share/pki/containers/niri-atomic.pub`, and store the private
+key as the `SIGNING_SECRET` repository secret.

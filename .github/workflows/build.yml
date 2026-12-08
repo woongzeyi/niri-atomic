@@ -35,6 +35,7 @@ jobs:
         run: |
           sudo podman build --pull=always \
             --build-arg FEDORA_VERSION="$FEDORA_VERSION" \
+            --build-arg IMAGE_REF="$IMAGE" \
             -t localhost/niri-atomic:raw .
 
       # Split the image into per-package layers so daily updates only download what changed.
@@ -51,7 +52,7 @@ jobs:
       - name: Smoke test
         run: |
           sudo podman run --rm localhost/niri-atomic:chunked sh -c \
-            'niri --version && rpm -q dms dux-greeter fcitx5-rime && bootc container lint'
+            'niri --version && rpm -q dms dux-greeter fcitx5 && bootc container lint'
 
       - name: Push and sign
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

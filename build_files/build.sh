@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Runs once inside the Containerfile build. Everything here must be non-interactive.
+# This image is the general desktop only; personal tools belong on top of it
+# (rpm-ostree layering, Flatpak, distrobox, or a derived image).
 set -xeuo pipefail
 
 V="${FEDORA_VERSION:?}"
+IMAGE_REF="${IMAGE_REF:?}"
 B=/tmp/build
 
 ### Repositories needed at build time only (removed again at the end)
@@ -13,7 +16,6 @@ copr() {
 }
 copr duxlabs/dms
 copr duxlabs/dux-repo
-copr alternateved/keyd
 
 ### Packages
 mapfile -t PKGS < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$B/packages.txt")
@@ -31,8 +33,6 @@ grep -q 'pam_oo7.so auto_start' /usr/lib/pam.d/greetd
 ### Services
 systemctl enable greetd.service          # also claims display-manager.service
 systemctl enable tuned.service tuned-ppd.service
-systemctl enable earlyoom.service keyd.service tailscaled.service
-systemctl mask systemd-oomd.service systemd-oomd.socket   # earlyoom instead (as on Silverblue)
 systemctl enable rpm-ostreed-automatic.timer              # stage updates; reboot to apply
 systemctl --global enable gcr-ssh-agent.socket
 
@@ -40,18 +40,22 @@ systemctl --global enable gcr-ssh-agent.socket
 sed -i 's|^#\?AutomaticUpdatePolicy=.*|AutomaticUpdatePolicy=stage|' /etc/rpm-ostreed.conf
 grep -qx 'AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf
 
-### Only accept updates of this image when signed by our key
-python3 - <<'EOF'
-import json
-p = "/usr/share/containers/policy.json"  # /etc/containers/policy.json would override it; the host has none
+### Only accept updates of this image when signed by its key
+# /usr/share/containers/policy.json is the default; an /etc/containers/policy.json would override it.
+IMAGE_REF="$IMAGE_REF" python3 - <<'EOF'
+import json, os
+p = "/usr/share/containers/policy.json"
 pol = json.load(open(p))
-pol.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/woongzeyi/niri-atomic"] = [{
+pol.setdefault("transports", {}).setdefault("docker", {})[os.environ["IMAGE_REF"]] = [{
     "type": "sigstoreSigned",
     "keyPath": "/usr/share/pki/containers/niri-atomic.pub",
     "signedIdentity": {"type": "matchRepository"},
 }]
 json.dump(pol, open(p, "w"), indent=4)
 EOF
+mkdir -p /usr/share/containers/registries.d
+printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "$IMAGE_REF" \
+    > /usr/share/containers/registries.d/niri-atomic.yaml
 
 ### Clean up
 rm -f /etc/yum.repos.d/_build_copr_*.repo
@@ -59,9 +63,10 @@ dnf5 clean all
 rm -rf /var/log/dnf5.log* /var/lib/dnf /run/dnf /run/selinux-policy
 
 ### Sanity checks: fail the build rather than ship a broken image
-for b in niri dms dms-greeter tuigreet qs greetd fcitx5 kitty keyd tailscale distrobox; do command -v "$b"; done
+for b in niri dms dms-greeter tuigreet qs greetd fcitx5 foot nautilus; do command -v "$b"; done
 test -f /usr/lib/systemd/user/dms.service
 test -L /usr/lib/systemd/user/niri.service.wants/dms.service
 test -f /usr/share/pki/containers/niri-atomic.pub
+grep -qF "$IMAGE_REF" /usr/share/containers/policy.json
 test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service
 ! rpm -q gdm gnome-shell gnome-keyring waybar

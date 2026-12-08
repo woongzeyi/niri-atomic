@@ -1,3 +1,0 @@
-docker:
-  ghcr.io/woongzeyi/niri-atomic:
-    use-sigstore-attachments: true
