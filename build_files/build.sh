@@ -85,6 +85,10 @@ test -f /usr/share/pki/containers/niri-atomic.pub
 test -L /etc/systemd/system/multi-user.target.wants/niri-atomic-flatpak-preinstall.service
 test -f /usr/lib/systemd/system/greetd.service.d/30-config-perms.conf
 test -L /etc/systemd/system/timers.target.wants/niri-atomic-flatpak-update.timer
+dbus-run-session -- true                 # used by niri-atomic-flatpak-update.service
+# dbus-daemon is installed only for dbus-run-session; dbus-broker must stay the bus.
+test "$(readlink /etc/systemd/system/dbus.service)" = /usr/lib/systemd/system/dbus-broker.service
+test "$(readlink /etc/systemd/user/dbus.service)" = /usr/lib/systemd/user/dbus-broker.service
 grep -qF "$IMAGE_REF" /usr/share/containers/policy.json
 python3 -c "import json; assert json.load(open('/usr/share/containers/policy.json'))['default'][0]['type'] == 'reject'"
 test "$(readlink /etc/systemd/system/display-manager.service)" = /usr/lib/systemd/system/greetd.service

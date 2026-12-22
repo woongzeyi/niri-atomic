@@ -22,6 +22,7 @@ xdg-desktop-portal-gtk      # file chooser fallback
 xdg-user-dirs
 xdg-terminal-exec
 wl-clipboard
+dbus-daemon                 # only for dbus-run-session (Flatpak update service); dbus-broker stays the system bus
 foot                        # default terminal (Wayland-native, small)
 # Dux Shell has its own polkit agent, clipboard history, night light and brightness control.
 # Its Recommends (weak deps are off, so listed by hand):

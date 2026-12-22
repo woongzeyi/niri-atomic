@@ -9,4 +9,6 @@ ConditionACPower=true
 Type=oneshot
 Nice=19
 IOSchedulingClass=idle
-ExecStart=/usr/bin/flatpak update --system -y --noninteractive
+# Pulling from an OCI remote (Fedora's) starts org.flatpak.Authenticator.Oci on the session bus, which a
+# system service doesn't have ("Cannot autolaunch D-Bus without X11"). Give it a private one.
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/flatpak update --system -y --noninteractive
